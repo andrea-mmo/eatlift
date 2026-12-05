@@ -17,12 +17,13 @@ function Bar({ v, t, cls = '' }: { v: number; t: number; cls?: string }) {
     </div>
   );
 }
-function MacroCol({ label, v, t, cls }: { label: string; v: number; t: number; cls?: string }) {
+/** Una fila de la tabla de macros: nombre, barra y «consumido / objetivo». */
+function MacroRow({ label, v, t, cls }: { label: string; v: number; t: number; cls?: string }) {
   return (
-    <div className="mac">
-      <div className="t"><span>{label}</span><span>de {fmt(t)} g</span></div>
-      <div className="v num">{fmt(v)} g</div>
+    <div className="macrow">
+      <span className="name">{label}</span>
       <Bar v={v} t={t} cls={cls} />
+      <span className="val"><b className="num">{fmt(v)}</b> / {fmt(t)} g</span>
     </div>
   );
 }
@@ -44,16 +45,31 @@ export function Hoy(props: {
   return (
     <div>
       <section className="hero" aria-label="Resumen del día">
-        <div><span className="big num">{fmt(c.kcal)}</span><span className="of">de {fmt(T.kcal)} kcal</span></div>
-        <div className="rem">
-          {rem >= 0 ? `Te quedan ${fmt(rem)} kcal y ${fmt(Math.max(0, T.p - c.p))} g de proteína.` : `Te has pasado ${fmt(-rem)} kcal.`}
+        <div className="hero-top">
+          <div>
+            <div className="hero-label">Llevas</div>
+            <div className="big num">{fmt(c.kcal)}</div>
+            <div className="hero-sub">de {fmt(T.kcal)} kcal</div>
+          </div>
+          <div className={'hero-rem' + (rem < 0 ? ' over' : '')}>
+            <div className="hero-label">{rem >= 0 ? 'Te quedan' : 'Te has pasado'}</div>
+            <div className="mid num">{fmt(Math.abs(rem))}</div>
+            <div className="hero-sub">kcal</div>
+          </div>
         </div>
-        <div className="mgrid">
-          <MacroCol label="Proteína" v={c.p} t={T.p} />
-          <MacroCol label="Carbos" v={c.c} t={T.c} cls="c2" />
-          <MacroCol label="Grasa" v={c.f} t={T.f} cls="c3" />
+        <Bar v={c.kcal} t={T.kcal} />
+
+        <div className="macros">
+          <MacroRow label="Proteína" v={c.p} t={T.p} />
+          <MacroRow label="Carbos" v={c.c} t={T.c} cls="c2" />
+          <MacroRow label="Grasa" v={c.f} t={T.f} cls="c3" />
         </div>
-        <p className="plan">Plan completo del día: {fmt(planned.kcal)} kcal · {fmt(planned.p)} g de proteína.</p>
+        <p className="protein-left">{T.p - c.p > 0.5 ? `Te faltan ${fmt(T.p - c.p)} g de proteína.` : 'Proteína del día cubierta.'}</p>
+
+        <div className="hero-plan">
+          <span>Plan completo del día</span>
+          <span>{fmt(planned.kcal)} kcal · {fmt(planned.p)} g prot</span>
+        </div>
       </section>
 
       <section className="sect">
