@@ -1,3 +1,4 @@
+import type { BodyField } from '../../domain/body';
 import type { ResolvedMeal } from '../../domain/nutrition';
 import type { ClimbLog, DateKey, DayLog, MealEntry, NamedMacros, Slot } from '../../domain/types';
 import { db, type EatliftDB } from '../schema';
@@ -49,7 +50,6 @@ export function removeExtra(date: DateKey, index: number, d?: EatliftDB) {
   return mutateDay(date, (day) => { day.extras?.splice(index, 1); }, d);
 }
 
-export type BodyField = 'weight' | 'waist' | 'steps';
 export function setBody(date: DateKey, field: BodyField, value: number | null, d?: EatliftDB) {
   return mutateDay(date, (day) => {
     if (value == null) delete day[field];

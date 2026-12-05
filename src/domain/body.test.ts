@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from './dates';
-import { lastWeeks, movingAvg, pace, paceMessage, series } from './body';
+import { goalProgress, lastUpTo, lastWeeks, movingAvg, pace, paceMessage, series } from './body';
 import type { DayLog } from './types';
 
 const START = '2026-11-01';
@@ -51,5 +51,26 @@ describe('periodo de la gráfica', () => {
     const ps = series(days(Array(30).fill(60)), 'weight');
     expect(lastWeeks(ps, 2)).toHaveLength(15);
     expect(lastWeeks(ps, 0)).toHaveLength(30);
+  });
+});
+
+describe('peso deseado', () => {
+  const ps = series(days([60, null, 59, 58.5]), 'weight');
+  it('mide lo que falta y el camino recorrido desde el primer peso', () => {
+    expect(goalProgress(ps, 57)).toMatchObject({ current: 58.5, start: 60, left: 1.5, done: 0.5, reached: false });
+  });
+  it('objetivo alcanzado', () => {
+    expect(goalProgress(ps, 58.5)).toMatchObject({ left: 0, done: 1, reached: true });
+  });
+  it('si has subido desde el inicio, el recorrido es 0', () => {
+    expect(goalProgress(series(days([58, 59]), 'weight'), 56)).toMatchObject({ left: 3, done: 0 });
+  });
+  it('sin objetivo o sin pesos no hay nada que mostrar', () => {
+    expect(goalProgress(ps, undefined)).toBeNull();
+    expect(goalProgress([], 56)).toBeNull();
+  });
+  it('último valor hasta una fecha', () => {
+    expect(lastUpTo(ps, addDays(START, 2))?.v).toBe(59);
+    expect(lastUpTo(ps, '2026-01-01')).toBeUndefined();
   });
 });

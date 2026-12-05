@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import type { Catalog } from '../../db/repos/catalog';
-import { addExtra, chooseMeal, removeExtra, setBody, setCustomMeal, toggleMealDone } from '../../db/repos/days';
+import { addExtra, chooseMeal, removeExtra, setCustomMeal, toggleMealDone } from '../../db/repos/days';
 import { fmt } from '../../domain/format';
 import { dayTotals, ingredientText, macroLine, resolveDay, type ResolvedMeal } from '../../domain/nutrition';
 import { sessionProgress, progressText } from '../../domain/training';
 import { SLOT_NAME, type DateKey, type DayLog, type Session, type Settings, type SetLog, type WeekMenu } from '../../domain/types';
-import { CheckButton, Field, NumInput } from '../components/fields';
+import { CheckButton } from '../components/fields';
 import { Icon } from '../components/Icon';
+import { BodySection } from './BodySection';
 import { ChooseMealSheet, MacroFormSheet } from './MealSheets';
 
 function Bar({ v, t, cls = '' }: { v: number; t: number; cls?: string }) {
@@ -108,15 +109,7 @@ export function Hoy(props: {
         </section>
       )}
 
-      <section className="sect" key={date}>
-        <h2>Cuerpo</h2>
-        <div className="fgrid">
-          <Field id="b-kg" label="Peso (kg)"><NumInput id="b-kg" value={day.weight} placeholder="58,0" onCommit={(v) => setBody(date, 'weight', v)} /></Field>
-          <Field id="b-cm" label="Cintura (cm)"><NumInput id="b-cm" value={day.waist} placeholder="70" onCommit={(v) => setBody(date, 'waist', v)} /></Field>
-          <Field id="b-st" label="Pasos"><NumInput id="b-st" value={day.steps} decimal={false} placeholder="9000" onCommit={(v) => setBody(date, 'steps', v == null ? null : Math.round(v))} /></Field>
-        </div>
-        <p className="note" style={{ marginTop: 10 }}>Lo que guardas aquí alimenta las gráficas de Progreso.</p>
-      </section>
+      <BodySection key={date} date={date} day={day} goalWeight={settings.goalWeight} />
 
       {sheet?.kind === 'choose' && (
         <ChooseMealSheet

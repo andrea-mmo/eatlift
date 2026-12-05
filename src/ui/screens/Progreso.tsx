@@ -31,6 +31,8 @@ export function Progreso({ catalog }: { catalog: Catalog }) {
 
   const W = series(days, 'weight');
   const C = series(days, 'waist');
+  const Cl = series(days, 'waistLow');
+  const N = series(days, 'neck');
   const St = series(days, 'steps');
   const P = pace(W);
   const pm = paceMessage(P);
@@ -41,6 +43,8 @@ export function Progreso({ catalog }: { catalog: Catalog }) {
   const Wr = lastWeeks(W, range);
   const shown = new Set(Wr.map((p) => p.n));
   const Cr = lastWeeks(C, range);
+  const Clr = lastWeeks(Cl, range);
+  const Nr = lastWeeks(N, range);
 
   return (
     <div>
@@ -57,7 +61,7 @@ export function Progreso({ catalog }: { catalog: Catalog }) {
               </div>
             ) : <div className="v num">—</div>}
           </div>
-          <div className="tile"><div className="k">Cintura</div><div className="v num">{lastC ? fmt(lastC.v, 1) : '—'}<small>cm</small></div></div>
+          <div className="tile"><div className="k">Cintura alta</div><div className="v num">{lastC ? fmt(lastC.v, 1) : '—'}<small>cm</small></div></div>
           <div className="tile"><div className="k">Pasos al día, 7 días</div><div className="v num">{stepsAvg !== null ? fmt(stepsAvg) : '—'}</div></div>
         </div>
         <p className={pm.warn ? 'warnbox' : 'note'} style={pm.warn ? undefined : { marginTop: 12 }}>{pm.msg}</p>
@@ -82,9 +86,22 @@ export function Progreso({ catalog }: { catalog: Catalog }) {
 
       <section className="sect">
         <h2>Cintura (cm)</h2>
-        {Cr.length
-          ? <LineChart label="Cintura en centímetros" dec={1} minPad={0.8} series={[{ type: 'line', cls: 'b', pts: Cr.map((p) => [p.n, p.v]) }]} />
-          : <p className="note">Mide siempre en el mismo punto y a la misma hora. Cada dos o tres semanas basta.</p>}
+        {Cr.length || Clr.length ? (
+          <>
+            <LineChart label="Cintura alta y baja en centímetros" dec={1} minPad={0.8} series={[
+              { type: 'line', cls: 'a', pts: Cr.map((p) => [p.n, p.v]) },
+              { type: 'line', cls: 'b', pts: Clr.map((p) => [p.n, p.v]) },
+            ]} />
+            <p className="note legend"><span><i className="a" />Cintura alta</span><span><i className="b" />Cintura baja</span></p>
+          </>
+        ) : <p className="note">Mide siempre en el mismo punto y a la misma hora. Cada dos o tres semanas basta.</p>}
+      </section>
+
+      <section className="sect">
+        <h2>Cuello (cm)</h2>
+        {Nr.length
+          ? <LineChart label="Cuello en centímetros" dec={1} minPad={0.8} series={[{ type: 'line', cls: 'a', pts: Nr.map((p) => [p.n, p.v]) }]} />
+          : <p className="note">Todavía no hay medidas de cuello.</p>}
       </section>
 
       <AddMeasures />
@@ -96,28 +113,36 @@ export function Progreso({ catalog }: { catalog: Catalog }) {
   );
 }
 
+const MEASURES = [
+  { field: 'weight', id: 'pg-kg', label: 'Peso (kg)' },
+  { field: 'neck', id: 'pg-neck', label: 'Cuello (cm)' },
+  { field: 'waist', id: 'pg-cm', label: 'Cintura alta (cm)' },
+  { field: 'waistLow', id: 'pg-cmlow', label: 'Cintura baja (cm)' },
+] as const;
+
 function AddMeasures() {
   const toast = useToast();
   const [date, setDate] = useState(todayKey());
-  const [kg, setKg] = useState('');
-  const [cm, setCm] = useState('');
+  const [vals, setVals] = useState<Partial<Record<(typeof MEASURES)[number]['field'], string>>>({});
   return (
     <section className="sect">
       <h2>Añadir medidas</h2>
       <form onSubmit={async (e) => {
         e.preventDefault();
-        const k = parseNum(kg), c = parseNum(cm);
-        if (k === null && c === null) { toast('Escribe un peso o una cintura.'); return; }
+        const filled = MEASURES.map((m) => [m.field, parseNum(vals[m.field])] as const).filter(([, v]) => v !== null);
+        if (!filled.length) { toast('Escribe al menos una medida.'); return; }
         const d = date || todayKey();
-        if (k !== null) await setBody(d, 'weight', k);
-        if (c !== null) await setBody(d, 'waist', c);
-        setKg(''); setCm('');
+        for (const [field, v] of filled) await setBody(d, field, v);
+        setVals({});
         toast('Guardado.');
       }}>
-        <div className="fgrid">
-          <Field id="pg-date" label="Fecha"><input id="pg-date" type="date" value={date} max={todayKey()} onChange={(e) => setDate(e.target.value)} /></Field>
-          <Field id="pg-kg" label="Peso (kg)"><input id="pg-kg" type="text" inputMode="decimal" placeholder="58,0" value={kg} onChange={(e) => setKg(e.target.value)} /></Field>
-          <Field id="pg-cm" label="Cintura (cm)"><input id="pg-cm" type="text" inputMode="decimal" placeholder="70" value={cm} onChange={(e) => setCm(e.target.value)} /></Field>
+        <Field id="pg-date" label="Fecha"><input id="pg-date" type="date" value={date} max={todayKey()} onChange={(e) => setDate(e.target.value)} /></Field>
+        <div className="cols2" style={{ marginTop: 10 }}>
+          {MEASURES.map((m) => (
+            <Field key={m.id} id={m.id} label={m.label}>
+              <input id={m.id} type="text" inputMode="decimal" value={vals[m.field] ?? ''} onChange={(e) => setVals({ ...vals, [m.field]: e.target.value })} />
+            </Field>
+          ))}
         </div>
         <div className="btnrow"><button className="btn pri" type="submit">Guardar</button></div>
       </form>

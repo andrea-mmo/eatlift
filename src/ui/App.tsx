@@ -70,7 +70,7 @@ export function App() {
         ) : (
           <div className="ttl">
             <h1>{tab === 'progreso' ? 'Progreso' : 'Lista de la compra'}</h1>
-            <p className="sub">{tab === 'progreso' ? 'Peso, cintura, fotos y marcas' : 'Para el menú de la semana'}</p>
+            <p className="sub">{tab === 'progreso' ? 'Peso, medidas, fotos y marcas' : 'Para el menú de la semana'}</p>
           </div>
         )}
         <button className="iconbtn" type="button" aria-label="Ajustes" onClick={() => setSheet('settings')}><Icon name="gear" /></button>

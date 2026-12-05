@@ -96,6 +96,8 @@ export interface Settings {
   theme: Theme;
   restSeconds: number;
   lastBackupAt?: DateKey;
+  /** Peso deseado en kg. Sin valor por defecto. */
+  goalWeight?: number;
 }
 
 export interface MealEntry {
@@ -122,8 +124,13 @@ export interface DayLog {
   meals?: Partial<Record<Slot, MealEntry>>;
   extras?: NamedMacros[];
   weight?: number;
+  neck?: number;
+  /** Cintura alta. Se llama `waist` porque es la medida única que había antes. */
   waist?: number;
+  waistLow?: number;
   steps?: number;
+  /** Calorías activas (las del reloj). Solo informativas: no cambian el objetivo. */
+  activeKcal?: number;
   climb?: ClimbLog;
 }
 

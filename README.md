@@ -54,9 +54,9 @@ Con una copia sin fotos, las fotos que haya en el móvil se conservan.
 
 ## Qué hace
 
-- **Hoy:** kcal y macros frente a tu objetivo, comidas del día, cambios, extras, peso, cintura y pasos.
+- **Hoy:** kcal y macros frente a tu objetivo, comidas del día, cambios, extras, peso y peso objetivo, medidas (cuello, cintura alta y baja), pasos y calorías activas.
 - **Entreno:** series con peso y repeticiones, última vez, sugerencia de progresión, temporizador de descanso y escalada.
-- **Progreso:** media de 7 días, ritmo semanal, gráficas de peso, cintura y por ejercicio, marcas y fotos.
+- **Progreso:** media de 7 días, ritmo semanal, gráficas de peso, cintura, cuello y por ejercicio, marcas y fotos.
 - **Compra:** lista de la semana por categorías, con casillas y botón de copiar.
 - **Ajustes:** objetivos, semana de entreno, tema, editores de menú y rutinas, copia de seguridad y borrado.
 

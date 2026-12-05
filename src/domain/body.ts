@@ -8,8 +8,10 @@ export interface Point {
   v: number;
 }
 
-/** Serie ordenada por fecha de un campo numérico de los días (peso, cintura, pasos). */
-export function series(days: DayLog[], field: 'weight' | 'waist' | 'steps'): Point[] {
+export type BodyField = 'weight' | 'neck' | 'waist' | 'waistLow' | 'steps' | 'activeKcal';
+
+/** Serie ordenada por fecha de un campo numérico de los días (peso, medidas, actividad). */
+export function series(days: DayLog[], field: BodyField): Point[] {
   return days
     .filter((d) => typeof d[field] === 'number')
     .map((d) => ({ date: d.date, n: dayNum(d.date), v: d[field] as number }))
@@ -69,4 +71,34 @@ export function lastWeeks(ps: Point[], weeks: number): Point[] {
   if (!last || weeks === 0) return ps;
   const from = last.n - weeks * 7;
   return ps.filter((p) => p.n >= from);
+}
+
+/** Último valor registrado hasta `date` (incluido). */
+export function lastUpTo(ps: Point[], date: DateKey): Point | undefined {
+  return [...ps].reverse().find((p) => p.date <= date);
+}
+
+export interface GoalProgress {
+  /** Último peso registrado. */
+  current: number;
+  date: DateKey;
+  /** Primer peso registrado: punto de partida. */
+  start: number;
+  /** Kg que faltan por bajar (0 si ya has llegado). */
+  left: number;
+  /** Parte del camino recorrida, de 0 a 1. */
+  done: number;
+  reached: boolean;
+}
+
+/** Camino desde el primer peso hasta el peso deseado. null si falta el objetivo o no hay pesos. */
+export function goalProgress(weights: Point[], goal: number | undefined): GoalProgress | null {
+  const first = weights[0];
+  const last = weights[weights.length - 1];
+  if (!goal || !first || !last) return null;
+  // Margen para que los decimales (57,0 - 57) no dejen un resto invisible.
+  const reached = last.v <= goal + 0.001;
+  const total = first.v - goal;
+  const done = reached ? 1 : total > 0 ? Math.min(1, Math.max(0, (first.v - last.v) / total)) : 0;
+  return { current: last.v, date: last.date, start: first.v, left: reached ? 0 : last.v - goal, done, reached };
 }
